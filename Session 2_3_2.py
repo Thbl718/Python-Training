@@ -1,3 +1,5 @@
+import math
+
 cash = 1_000_000
 
 positions = {}
@@ -25,8 +27,10 @@ def process_buy(positions, cash, asset, qty, price):
     if price * qty > cash:
         raise ValueError("Insufficient available cash")
     initialize_position(positions, asset)
-    position = position[asset]
-    position["average_cost"] = (position["average_cost"] * position["inventory"] + qty * price) / (qty + position["inventory"])
+    position = positions[asset]
+    position["average_cost"] = (position["average_cost"] * position["inventory"] 
+                                + qty * price
+                                ) / (qty + position["inventory"])
     position["inventory"] += qty
     cash -= price * qty
     return cash
@@ -37,6 +41,26 @@ for side, asset, qty, price in transactions:
 
 print(positions)
 print(cash)
+
+
+assert cash == 306_000
+
+assert len(positions) == 3
+
+assert positions["COPPER"]["inventory"] == 50
+assert positions["COPPER"]["average_cost"] == 8300
+
+assert positions["ALUMINIUM"]["inventory"] == 60
+assert math.isclose(
+    positions["ALUMINIUM"]["average_cost"],
+    151_000 / 60
+)
+
+assert positions["ZINC"]["inventory"] == 40
+assert positions["ZINC"]["average_cost"] == 3200
+
+for position in positions.values():
+    assert position["realized_pnl"] == 0
 
 # Your function must:
 # - Validate that quantity and price are strictly positive.
